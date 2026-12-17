@@ -1,0 +1,6 @@
+{
+  "name": "SPSE Kabupaten Gresik — Portal & Sinkronisasi Pengadaan",
+  "description": "Portal monitoring, pencarian paket pengadaan, scraping & impor data SPSE INAPROC Kabupaten Gresik terintegrasi Firebase Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

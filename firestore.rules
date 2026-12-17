@@ -1,0 +1,169 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'sufaah297@gmail.com'
+      );
+    }
+
+    function isValidProcurement(data) {
+      return data.keys().hasAll([
+        'kodePaket', 'namaPaket', 'satuanKerja', 'kategori', 'jenisPengadaan',
+        'metodePemilihan', 'tahunAnggaran', 'tahapan', 'status', 'pagu', 'hps',
+        'nilaiKontrak', 'pemenang', 'sumberDana', 'lokasi', 'sumberUrl',
+        'sumberData', 'visibility', 'importedBy', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'kodePaket', 'namaPaket', 'satuanKerja', 'kategori', 'jenisPengadaan',
+        'metodePemilihan', 'tahunAnggaran', 'tahapan', 'status', 'pagu', 'hps',
+        'nilaiKontrak', 'pemenang', 'sumberDana', 'lokasi', 'sumberUrl',
+        'sumberData', 'visibility', 'importedBy', 'createdAt', 'updatedAt'
+      ])
+      && data.kodePaket is string && data.kodePaket.size() >= 2 && data.kodePaket.size() <= 64
+      && data.kodePaket.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.namaPaket is string && data.namaPaket.size() >= 3 && data.namaPaket.size() <= 300
+      && data.satuanKerja is string && data.satuanKerja.size() >= 2 && data.satuanKerja.size() <= 200
+      && data.kategori in ['tender', 'non_tender', 'pencatatan_non_tender', 'pencatatan_swakelola', 'pengadaan_darurat']
+      && data.jenisPengadaan is string && data.jenisPengadaan.size() >= 2 && data.jenisPengadaan.size() <= 120
+      && data.metodePemilihan is string && data.metodePemilihan.size() >= 2 && data.metodePemilihan.size() <= 120
+      && (data.tahunAnggaran is int || data.tahunAnggaran is float)
+      && data.tahunAnggaran >= 2018 && data.tahunAnggaran <= 2035
+      && data.tahapan is string && data.tahapan.size() >= 2 && data.tahapan.size() <= 160
+      && data.status in ['aktif', 'evaluasi', 'selesai', 'batal']
+      && (data.pagu is int || data.pagu is float) && data.pagu >= 0
+      && (data.hps is int || data.hps is float) && data.hps >= 0
+      && (data.nilaiKontrak is int || data.nilaiKontrak is float) && data.nilaiKontrak >= 0
+      && data.pemenang is string && data.pemenang.size() <= 200
+      && data.sumberDana is string && data.sumberDana.size() <= 80
+      && data.lokasi is string && data.lokasi.size() <= 200
+      && data.sumberUrl is string && data.sumberUrl.size() <= 300
+      && data.sumberData in ['spse_scraper', 'html_import', 'csv_import', 'verified_catalog', 'manual_entry']
+      && data.visibility == 'public'
+      && data.importedBy is string && data.importedBy.size() >= 1 && data.importedBy.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidScrapeLog(data) {
+      return data.keys().hasAll([
+        'ownerId', 'targetUrl', 'method', 'status', 'recordsParsed',
+        'recordsSaved', 'message', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'targetUrl', 'method', 'status', 'recordsParsed',
+        'recordsSaved', 'message', 'createdAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+      && data.targetUrl is string && data.targetUrl.size() >= 1 && data.targetUrl.size() <= 300
+      && data.method in ['live_fetch', 'html_paste', 'csv_upload', 'verified_sync']
+      && data.status in ['success', 'cloudflare_blocked', 'error']
+      && (data.recordsParsed is int || data.recordsParsed is float) && data.recordsParsed >= 0
+      && (data.recordsSaved is int || data.recordsSaved is float) && data.recordsSaved >= 0
+      && data.message is string && data.message.size() <= 500
+      && data.createdAt is timestamp;
+    }
+
+    function isValidBookmark(data) {
+      return data.keys().hasAll([
+        'userId', 'packageId', 'kodePaket', 'namaPaket', 'note', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'packageId', 'kodePaket', 'namaPaket', 'note', 'createdAt'
+      ])
+      && data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128
+      && isValidId(data.packageId)
+      && data.kodePaket is string && data.kodePaket.size() >= 2 && data.kodePaket.size() <= 64
+      && data.namaPaket is string && data.namaPaket.size() >= 3 && data.namaPaket.size() <= 300
+      && data.note is string && data.note.size() <= 400
+      && data.createdAt is timestamp;
+    }
+
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    match /procurements/{procurementId} {
+      allow get: if isValidId(procurementId) && (
+        isSignedIn() ||
+        (resource != null && existing().visibility == 'public')
+      );
+      allow list: if existing().visibility == 'public';
+      allow create: if isAdmin()
+        && isValidId(procurementId)
+        && isValidProcurement(incoming())
+        && incoming().importedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(procurementId)
+        && isValidProcurement(incoming())
+        && incoming().importedBy == existing().importedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(procurementId);
+    }
+
+    match /scrapeLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId) && resource != null;
+      allow list: if isAdmin() && existing().ownerId == request.auth.uid;
+      allow create: if isAdmin()
+        && isValidId(logId)
+        && isValidScrapeLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+
+    match /bookmarks/{bookmarkId} {
+      allow get: if isSignedIn() && isValidId(bookmarkId) && (
+        bookmarkId.matches('^' + request.auth.uid + '_[a-zA-Z0-9_\\-]+$') ||
+        (resource != null && existing().userId == request.auth.uid)
+      );
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(bookmarkId)
+        && isValidBookmark(incoming())
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/procurements/$(incoming().packageId));
+      allow update: if isVerified()
+        && isValidId(bookmarkId)
+        && isValidBookmark(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().packageId == existing().packageId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['note']);
+      allow delete: if isSignedIn() && isValidId(bookmarkId) && existing().userId == request.auth.uid;
+    }
+  }
+}

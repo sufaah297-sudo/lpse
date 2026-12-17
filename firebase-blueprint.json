@@ -1,0 +1,275 @@
+{
+  "entities": {
+    "ProcurementPackage": {
+      "title": "ProcurementPackage",
+      "description": "Paket pengadaan barang dan jasa publik dari SPSE INAPROC Kabupaten Gresik.",
+      "type": "object",
+      "properties": {
+        "kodePaket": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]{2,64}$",
+          "description": "Kode unik paket tender/non-tender dari SPSE."
+        },
+        "namaPaket": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Nama atau uraian pekerjaan paket pengadaan."
+        },
+        "satuanKerja": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Nama OPD atau Satuan Kerja Pemerintah Kabupaten Gresik."
+        },
+        "kategori": {
+          "type": "string",
+          "enum": ["tender", "non_tender", "pencatatan_non_tender", "pencatatan_swakelola", "pengadaan_darurat"],
+          "description": "Kategori mekanisme pengadaan pada SPSE."
+        },
+        "jenisPengadaan": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Jenis pengadaan (Barang, Pekerjaan Konstruksi, Jasa Konsultansi, Jasa Lainnya)."
+        },
+        "metodePemilihan": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Metode pemilihan penyedia."
+        },
+        "tahunAnggaran": {
+          "type": "number",
+          "description": "Tahun anggaran pelaksanaan paket."
+        },
+        "tahapan": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Tahapan jadwal SPSE saat ini."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["aktif", "evaluasi", "selesai", "batal"],
+          "description": "Status ringkas siklus paket pengadaan."
+        },
+        "pagu": {
+          "type": "number",
+          "description": "Nilai pagu anggaran dalam Rupiah."
+        },
+        "hps": {
+          "type": "number",
+          "description": "Nilai Harga Perkiraan Sendiri dalam Rupiah."
+        },
+        "nilaiKontrak": {
+          "type": "number",
+          "description": "Nilai kontrak atau hasil negosiasi dalam Rupiah."
+        },
+        "pemenang": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Nama penyedia pemenang berkontrak jika sudah ditetapkan."
+        },
+        "sumberDana": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Sumber pendanaan (misal APBD, APBDP, BLUD)."
+        },
+        "lokasi": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Lokasi pekerjaan di wilayah Kabupaten Gresik."
+        },
+        "sumberUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Tautan halaman paket di spse.inaproc.id/gresikkab."
+        },
+        "sumberData": {
+          "type": "string",
+          "enum": ["spse_scraper", "html_import", "csv_import", "verified_catalog", "manual_entry"],
+          "description": "Asal metode pemasukan data ke Firestore."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Penanda keterbukaan data publik non-PII."
+        },
+        "importedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID pengguna terverifikasi yang mengimpor dokumen."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server saat dokumen dibuat."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server saat dokumen diperbarui."
+        }
+      },
+      "required": [
+        "kodePaket",
+        "namaPaket",
+        "satuanKerja",
+        "kategori",
+        "jenisPengadaan",
+        "metodePemilihan",
+        "tahunAnggaran",
+        "tahapan",
+        "status",
+        "pagu",
+        "hps",
+        "nilaiKontrak",
+        "pemenang",
+        "sumberDana",
+        "lokasi",
+        "sumberUrl",
+        "sumberData",
+        "visibility",
+        "importedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScrapeLog": {
+      "title": "ScrapeLog",
+      "description": "Riwayat proses scraping atau impor tabel SPSE Kabupaten Gresik.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID pemilik riwayat sinkronisasi."
+        },
+        "targetUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "URL target SPSE atau sumber impor."
+        },
+        "method": {
+          "type": "string",
+          "enum": ["live_fetch", "html_paste", "csv_upload", "verified_sync"],
+          "description": "Metode pengambilan data."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "cloudflare_blocked", "error"],
+          "description": "Status eksekusi scraping/impor."
+        },
+        "recordsParsed": {
+          "type": "number",
+          "description": "Jumlah baris yang berhasil diparsing."
+        },
+        "recordsSaved": {
+          "type": "number",
+          "description": "Jumlah paket yang tersimpan ke Firestore."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Ringkasan hasil eksekusi."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pencatatan server."
+        }
+      },
+      "required": [
+        "ownerId",
+        "targetUrl",
+        "method",
+        "status",
+        "recordsParsed",
+        "recordsSaved",
+        "message",
+        "createdAt"
+      ]
+    },
+    "UserBookmark": {
+      "title": "UserBookmark",
+      "description": "Catatan dan pantauan paket pengadaan milik pengguna.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID pemilik pantauan paket."
+        },
+        "packageId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "ID dokumen paket pengadaan."
+        },
+        "kodePaket": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Kode paket yang dipantau."
+        },
+        "namaPaket": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Nama paket yang dipantau."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Catatan pribadi pengguna untuk paket tersebut."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server pembuatan pantauan."
+        }
+      },
+      "required": ["userId", "packageId", "kodePaket", "namaPaket", "note", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar administrator pengelola portal SPSE.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/procurements/{procurementId}": {
+      "schema": {
+        "$ref": "#/entities/ProcurementPackage"
+      },
+      "description": "Katalog paket pengadaan publik SPSE Kabupaten Gresik."
+    },
+    "/scrapeLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/ScrapeLog"
+      },
+      "description": "Riwayat proses scraping dan impor data per pengguna."
+    },
+    "/bookmarks/{bookmarkId}": {
+      "schema": {
+        "$ref": "#/entities/UserBookmark"
+      },
+      "description": "Daftar pantauan paket milik pengguna terautentikasi."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Koleksi penanda admin terverifikasi."
+    }
+  }
+}
